@@ -138,7 +138,7 @@
             length: 12,
             width: 2.4,
             height: 2.6,
-            tempRange: 'deep',
+            tempRange: 'frozen',
             stack: 'pallet',
             evapPos: 'front',
             doorPos: 'rear',
@@ -156,11 +156,11 @@
             length: 4.2,
             width: 2.0,
             height: 2.0,
-            tempRange: 'constant',
+            tempRange: 'chilled',
             stack: 'shelf',
             evapPos: 'front',
             doorPos: 'rear',
-            strategy: '血液运输恒温4±2°C，要求全方位冗余布点',
+            strategy: '血液运输冷藏2-6°C，要求全方位冗余布点',
             notes: [
                 '血液安全：红细胞4±2°C，血浆-20°C以下',
                 '要求双系统冗余：温度异常自动报警+短信通知',
@@ -292,7 +292,7 @@
         document.getElementById('length').addEventListener('input', e => { state.length = parseFloat(e.target.value) || 0; onParamChange(); });
         document.getElementById('width').addEventListener('input', e => { state.width = parseFloat(e.target.value) || 0; onParamChange(); });
         document.getElementById('height').addEventListener('input', e => { state.height = parseFloat(e.target.value) || 0; onParamChange(); });
-        document.getElementById('tempRange').addEventListener('change', e => { state.tempRange = e.target.value; clearPresetActive(); updateRiskPanel(); });
+        document.getElementById('tempRange').addEventListener('change', e => { state.tempRange = e.target.value; clearPresetActive(); updateContainerInfo(); updateRiskPanel(); });
         document.querySelectorAll('input[name="stack"]').forEach(r => r.addEventListener('change', e => { if (e.target.checked) { state.stack = e.target.value; onParamChange(); } }));
         document.querySelectorAll('input[name="evap"]').forEach(r => r.addEventListener('change', e => { if (e.target.checked) { state.evapPos = e.target.value; onParamChange(); } }));
         document.querySelectorAll('input[name="door"]').forEach(r => r.addEventListener('change', e => { if (e.target.checked) { state.doorPos = e.target.value; onParamChange(); } }));
@@ -409,17 +409,69 @@
 
     function getDeepZones() {
         if (state.stack === 'empty') return [];
-        const margin = 0.5;
-        const w = Math.max(1, state.length * 0.4);
-        const h = Math.max(1, state.width * 0.4);
-        return [{
-            x1: Math.max(margin, state.length / 2 - w / 2),
-            y1: Math.max(margin, state.width / 2 - h / 2),
-            x2: Math.min(state.length - margin, state.length / 2 + w / 2),
-            y2: Math.min(state.width - margin, state.width / 2 + h / 2),
-            type: 'deep',
-            label: '货堆中心'
-        }];
+        const margin = Math.min(0.5, state.length * 0.15, state.width * 0.15);
+        const zones = [];
+
+        if (state.stack === 'pallet') {
+            const pw = Math.max(0.6, Math.min(state.length - margin * 2, state.length * 0.35));
+            const ph = Math.max(0.6, Math.min(state.width - margin * 2, state.width * 0.4));
+            const cols = state.length > 8 ? 2 : 1;
+            const rows = state.width > 4 ? 2 : 1;
+            const gaps = Math.min(1, state.length * 0.05);
+            const totalW = cols * pw + (cols - 1) * gaps;
+            const totalH = rows * ph + (rows - 1) * gaps;
+            const startX = Math.max(margin, state.length / 2 - totalW / 2);
+            const startY = Math.max(margin, state.width / 2 - totalH / 2);
+            for (let r = 0; r < rows; r++) {
+                for (let c = 0; c < cols; c++) {
+                    const x1 = startX + c * (pw + gaps);
+                    const y1 = startY + r * (ph + gaps);
+                    const x2 = Math.min(state.length - margin, x1 + pw);
+                    const y2 = Math.min(state.width - margin, y1 + ph);
+                    if (x2 > x1 + 0.3 && y2 > y1 + 0.3) {
+                        zones.push({
+                            x1: x1, y1: y1, x2: x2, y2: y2,
+                            type: 'deep',
+                            label: cols * rows > 1 ? `货堆中心${r * cols + c + 1}` : '货堆中心'
+                        });
+                    }
+                }
+            }
+        } else if (state.stack === 'shelf') {
+            const availLen = state.length - margin * 2;
+            const availWid = state.width - margin * 2;
+            if (availLen > 2 && availWid > 0.8) {
+                const sections = Math.max(1, Math.min(3, Math.floor(availLen / 1.5)));
+                const gap = 0.2;
+                const sw = (availLen - gap * (sections - 1)) / sections;
+                for (let i = 0; i < sections; i++) {
+                    zones.push({
+                        x1: margin + i * (sw + gap),
+                        y1: margin,
+                        x2: margin + i * (sw + gap) + sw,
+                        y2: margin + availWid,
+                        type: 'deep',
+                        label: sections > 1 ? `货架区${i + 1}` : '货架区'
+                    });
+                }
+            }
+        }
+
+        if (zones.length === 0) {
+            const cx = state.length / 2;
+            const cy = state.width / 2;
+            const hw = Math.min(state.length * 0.2, state.width * 0.2, 0.5);
+            const hh = hw;
+            zones.push({
+                x1: Math.max(0.1, cx - hw),
+                y1: Math.max(0.1, cy - hh),
+                x2: Math.min(state.length - 0.1, cx + hw),
+                y2: Math.min(state.width - 0.1, cy + hh),
+                type: 'deep',
+                label: '货堆中心'
+            });
+        }
+        return zones;
     }
 
     function getBlindZones() {
@@ -458,7 +510,7 @@
             addProbeAuto({ x: Math.max(0.3, Math.min(state.length - 0.3, px)), y: Math.max(0.3, Math.min(state.width - 0.3, py)), type: 'evap', name: `回风探头${i + 1}`, height: Math.min(2.0, state.height * 0.8), fix: 'bracket', note: '监测回风温度，评估制冷效果' });
         });
 
-        deepZones.forEach((z, i) => addProbeAuto({ x: (z.x1 + z.x2) / 2, y: (z.y1 + z.y2) / 2, type: 'deep', name: `货芯探头${i + 1}`, height: state.height * 0.5, fix: 'embedded', note: '埋入货物中心，监测货物真实温度' });
+        deepZones.forEach((z, i) => addProbeAuto({ x: (z.x1 + z.x2) / 2, y: (z.y1 + z.y2) / 2, type: 'deep', name: `货芯探头${i + 1}`, height: state.height * 0.5, fix: 'embedded', note: '埋入货物中心，监测货物真实温度' }));
 
         if (state.containerType === 'warehouse' || state.containerType === 'container') {
             blindZones.forEach((z, i) => { if (i < 2) addProbeAuto({ x: (z.x1 + z.x2) / 2, y: (z.y1 + z.y2) / 2, type: 'blind', name: `盲区监测${i + 1}`, height: state.height * 0.6, fix: 'magnetic', note: '角落盲区，空气流通差' }); });
@@ -647,7 +699,11 @@
         if (state.stack !== 'empty') {
             let zc = 0;
             zz.forEach(z => { if (state.probes.some(p => p.x >= z.x1 && p.x <= z.x2 && p.y >= z.y1 && p.y <= z.y2 && p.type === 'deep')) zc++; });
-            if (zz.length) risks.push({ level: zc > 0 ? 'ok' : 'warning', text: zc > 0 ? '货堆深处已设核心温度监测' : '货堆深处未监测，建议增加埋入式探头' });
+            if (zz.length) {
+                if (zc === zz.length) risks.push({ level: 'ok', text: `货堆深处全部已覆盖 (${zc}/${zz.length})` });
+                else if (zc > 0) risks.push({ level: 'warning', text: `货堆深处部分覆盖 (${zc}/${zz.length})，建议各货堆中心均设埋入式探头` });
+                else risks.push({ level: 'warning', text: `货堆深处未监测 (0/${zz.length})，建议增加埋入式探头` });
+            }
         }
 
         let bc = 0;
