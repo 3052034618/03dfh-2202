@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>冷链探头布点规划工具</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <header class="app-header">
+            <h1>❄️ 冷链探头布点规划工具</h1>
+            <p class="subtitle">冷链温度监测探头布局设计 - 售前方案 / 客户确认 / 现场培训</p>
+        </header>
+
+        <div class="main-content">
+            <aside class="sidebar">
+                <div class="panel">
+                    <h2>📋 基础参数</h2>
+
+                    <div class="form-group">
+                        <label>容器类型</label>
+                        <div class="type-buttons">
+                            <button type="button" class="type-btn active" data-type="truck">🚚 厢式车</button>
+                            <button type="button" class="type-btn" data-type="container">📦 冷藏箱</button>
+                            <button type="button" class="type-btn" data-type="box">🧊 保温周转箱</button>
+                            <button type="button" class="type-btn" data-type="warehouse">🏭 冷库暂存区</button>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="length">长度 (m)</label>
+                            <input type="number" id="length" value="6" min="0.5" max="100" step="0.1">
+                        </div>
+                        <div class="form-group">
+                            <label for="width">宽度 (m)</label>
+                            <input type="number" id="width" value="2.4" min="0.5" max="50" step="0.1">
+                        </div>
+                        <div class="form-group">
+                            <label for="height">高度 (m)</label>
+                            <input type="number" id="height" value="2.5" min="0.5" max="20" step="0.1">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="tempRange">温区范围</label>
+                        <select id="tempRange">
+                            <option value="frozen">冷冻区 (-18°C ~ -25°C)</option>
+                            <option value="chilled">冷藏区 (0°C ~ 8°C)</option>
+                            <option value="constant">恒温区 (15°C ~ 25°C)</option>
+                            <option value="deep">深冷冻区 (-40°C ~ -60°C)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>货物堆放方式</label>
+                        <div class="stack-options">
+                            <label class="stack-option">
+                                <input type="radio" name="stack" value="pallet" checked>
+                                <span>托盘堆码</span>
+                            </label>
+                            <label class="stack-option">
+                                <input type="radio" name="stack" value="bulk">
+                                <span>散货堆放</span>
+                            </label>
+                            <label class="stack-option">
+                                <input type="radio" name="stack" value="shelf">
+                                <span>货架存放</span>
+                            </label>
+                            <label class="stack-option">
+                                <input type="radio" name="stack" value="empty">
+                                <span>空箱/空载</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>蒸发器/机组位置</label>
+                        <div class="evap-options">
+                            <label class="evap-option">
+                                <input type="radio" name="evap" value="front" checked>
+                                <span>前端（厢式车/冷藏箱）</span>
+                            </label>
+                            <label class="evap-option">
+                                <input type="radio" name="evap" value="ceiling">
+                                <span>顶部（冷库）</span>
+                            </label>
+                            <label class="evap-option">
+                                <input type="radio" name="evap" value="side">
+                                <span>侧面</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>门位置</label>
+                        <div class="door-options">
+                            <label class="door-option">
+                                <input type="radio" name="door" value="rear" checked>
+                                <span>后端（单门/双门）</span>
+                            </label>
+                            <label class="door-option">
+                                <input type="radio" name="door" value="side">
+                                <span>侧面</span>
+                            </label>
+                            <label class="door-option">
+                                <input type="radio" name="door" value="both">
+                                <span>双端开门</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <button id="generateBtn" class="primary-btn">🎯 生成布点方案</button>
+                </div>
+
+                <div class="panel">
+                    <h2>🔧 探头操作</h2>
+                    <div class="action-buttons">
+                        <button id="addProbeBtn" class="secondary-btn">➕ 新增探头</button>
+                        <button id="clearBtn" class="danger-btn">🗑️ 清空全部</button>
+                    </div>
+                    <p class="hint">💡 点击探头选中后可拖动，双击探头或按 Delete 键删除</p>
+
+                    <div id="probeList" class="probe-list">
+                        <h3>探头清单</h3>
+                        <div id="probeListContent"></div>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <h2>📊 风险区域检测</h2>
+                    <div id="riskPanel" class="risk-panel">
+                        <p class="hint">生成布点方案后显示风险检测结果</p>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <h2>📤 导出</h2>
+                    <button id="exportBtn" class="primary-btn">💾 导出布点说明图</button>
+                    <p class="hint">导出包含点位名称、放置高度、固定方式和注意事项的 PNG 图片</p>
+                </div>
+            </aside>
+
+            <main class="workspace">
+                <div class="canvas-container">
+                    <div class="canvas-header">
+                        <div class="legend">
+                            <span class="legend-item"><span class="legend-color door-color"></span>门区（高风险）</span>
+                            <span class="legend-item"><span class="legend-color evap-color"></span>回风/蒸发器区</span>
+                            <span class="legend-item"><span class="legend-color deep-color"></span>货堆深处</span>
+                            <span class="legend-item"><span class="legend-color blind-color"></span>盲区观察点</span>
+                            <span class="legend-item"><span class="legend-color risk-color"></span>高风险未覆盖</span>
+                        </div>
+                        <div id="containerInfo" class="container-info"></div>
+                    </div>
+                    <canvas id="planCanvas" width="900" height="600"></canvas>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <div id="probeModal" class="modal hidden">
+        <div class="modal-content">
+            <h3>编辑探头</h3>
+            <div class="form-group">
+                <label>探头名称</label>
+                <input type="text" id="probeName">
+            </div>
+            <div class="form-group">
+                <label>类型</label>
+                <select id="probeType">
+                    <option value="door">门区监测点</option>
+                    <option value="evap">回风/蒸发器监测点</option>
+                    <option value="deep">货堆深处监测点</option>
+                    <option value="blind">盲区观察点</option>
+                    <option value="general">常规监测点</option>
+                </select>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>放置高度 (m)</label>
+                    <input type="number" id="probeHeight" value="1.5" min="0.1" step="0.1">
+                </div>
+                <div class="form-group">
+                    <label>固定方式</label>
+                    <select id="probeFix">
+                        <option value="magnetic">磁吸固定</option>
+                        <option value="bracket">支架固定</option>
+                        <option value="suspend">悬挂</option>
+                        <option value="embedded">埋入货物</option>
+                        <option value="sticky">粘贴</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>备注说明</label>
+                <textarea id="probeNote" rows="2"></textarea>
+            </div>
+            <div class="modal-buttons">
+                <button id="cancelProbeBtn" class="secondary-btn">取消</button>
+                <button id="saveProbeBtn" class="primary-btn">保存</button>
+                <button id="deleteProbeBtn" class="danger-btn">删除</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
