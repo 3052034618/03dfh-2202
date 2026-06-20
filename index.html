@@ -16,7 +16,45 @@
         <div class="main-content">
             <aside class="sidebar">
                 <div class="panel">
-                    <h2>📋 基础参数</h2>
+                    <h2>⚡ 快速方案模板</h2>
+                    <p class="hint">选择行业常用场景，一键加载推荐参数和布点策略，可在此基础上微调</p>
+                    <div class="preset-grid">
+                        <button type="button" class="preset-btn" data-preset="pharma_truck">
+                            <span class="preset-icon">💊</span>
+                            <span class="preset-name">医药冷链车</span>
+                            <span class="preset-desc">冷藏 2-8°C</span>
+                        </button>
+                        <button type="button" class="preset-btn" data-preset="fresh_box">
+                            <span class="preset-icon">🥬</span>
+                            <span class="preset-name">生鲜配送箱</span>
+                            <span class="preset-desc">冷藏 0-4°C</span>
+                        </button>
+                        <button type="button" class="preset-btn" data-preset="vaccine_cold">
+                            <span class="preset-icon">💉</span>
+                            <span class="preset-name">疫苗暂存冷库</span>
+                            <span class="preset-desc">冷藏 2-8°C</span>
+                        </button>
+                        <button type="button" class="preset-btn" data-preset="frozen_warehouse">
+                            <span class="preset-icon">🥩</span>
+                            <span class="preset-name">冷冻品仓库</span>
+                            <span class="preset-desc">冷冻 -18°C</span>
+                        </button>
+                        <button type="button" class="preset-btn" data-preset="seafood_container">
+                            <span class="preset-icon">🦐</span>
+                            <span class="preset-name">水产冷藏箱</span>
+                            <span class="preset-desc">深冻 -25°C</span>
+                        </button>
+                        <button type="button" class="preset-btn" data-preset="blood_vehicle">
+                            <span class="preset-icon">🩸</span>
+                            <span class="preset-name">血液运输厢</span>
+                            <span class="preset-desc">恒温 4±2°C</span>
+                        </button>
+                    </div>
+                    <div id="presetTip" class="preset-tip"></div>
+                </div>
+
+                <div class="panel">
+                    <h2>�� 基础参数</h2>
 
                     <div class="form-group">
                         <label>容器类型</label>
@@ -130,6 +168,7 @@
 
                 <div class="panel">
                     <h2>📊 风险区域检测</h2>
+                    <p class="hint">参数调整后风险检测自动刷新</p>
                     <div id="riskPanel" class="risk-panel">
                         <p class="hint">生成布点方案后显示风险检测结果</p>
                     </div>
@@ -138,7 +177,7 @@
                 <div class="panel">
                     <h2>📤 导出</h2>
                     <button id="exportBtn" class="primary-btn">💾 导出布点说明图</button>
-                    <p class="hint">导出包含点位名称、放置高度、固定方式和注意事项的 PNG 图片</p>
+                    <p class="hint">导出包含平面图、点位表、风险评估和布点建议的完整 PNG 图片，可直接用于客户确认单</p>
                 </div>
             </aside>
 
@@ -151,6 +190,23 @@
                             <span class="legend-item"><span class="legend-color deep-color"></span>货堆深处</span>
                             <span class="legend-item"><span class="legend-color blind-color"></span>盲区观察点</span>
                             <span class="legend-item"><span class="legend-color risk-color"></span>高风险未覆盖</span>
+                        </div>
+                        <div class="canvas-controls">
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="toggleCoverage" checked>
+                                <span class="toggle-slider"></span>
+                                <span class="toggle-label">🔍 覆盖热力图</span>
+                            </label>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="toggleRiskZones" checked>
+                                <span class="toggle-slider"></span>
+                                <span class="toggle-label">⚠️ 风险分区</span>
+                            </label>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="toggleLabels" checked>
+                                <span class="toggle-slider"></span>
+                                <span class="toggle-label">🏷️ 点位名称</span>
+                            </label>
                         </div>
                         <div id="containerInfo" class="container-info"></div>
                     </div>

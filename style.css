@@ -12,7 +12,7 @@ body {
 }
 
 .app-container {
-    max-width: 1600px;
+    max-width: 1700px;
     margin: 0 auto;
     padding: 16px;
 }
@@ -20,7 +20,7 @@ body {
 .app-header {
     background: linear-gradient(135deg, #1e88e5 0%, #1565c0 100%);
     color: white;
-    padding: 20px 28px;
+    padding: 18px 28px;
     border-radius: 12px;
     margin-bottom: 16px;
     box-shadow: 0 4px 12px rgba(30, 136, 229, 0.25);
@@ -44,7 +44,7 @@ body {
 }
 
 .sidebar {
-    width: 360px;
+    width: 380px;
     flex-shrink: 0;
     display: flex;
     flex-direction: column;
@@ -72,7 +72,7 @@ body {
 
 .panel h2 {
     font-size: 15px;
-    margin-bottom: 14px;
+    margin-bottom: 12px;
     color: #1565c0;
     border-bottom: 2px solid #e3f2fd;
     padding-bottom: 8px;
@@ -82,6 +82,82 @@ body {
     font-size: 13px;
     margin: 12px 0 8px;
     color: #546e7a;
+}
+
+.preset-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+}
+
+.preset-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 10px 6px;
+    border: 2px solid #e0e0e0;
+    background: #fafbfc;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: inherit;
+}
+
+.preset-btn:hover {
+    border-color: #42a5f5;
+    background: #e3f2fd;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(66, 165, 245, 0.2);
+}
+
+.preset-btn.active {
+    border-color: #1565c0;
+    background: linear-gradient(135deg, #e3f2fd, #bbdefb);
+}
+
+.preset-icon {
+    font-size: 22px;
+    line-height: 1;
+}
+
+.preset-name {
+    font-size: 11px;
+    font-weight: 600;
+    color: #37474f;
+}
+
+.preset-desc {
+    font-size: 10px;
+    color: #78909c;
+}
+
+.preset-tip {
+    margin-top: 10px;
+    padding: 8px 10px;
+    background: #e8f5e9;
+    border-left: 3px solid #66bb6a;
+    border-radius: 4px;
+    font-size: 11px;
+    color: #2e7d32;
+    line-height: 1.5;
+    min-height: 0;
+    max-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    transition: all 0.3s;
+    padding-top: 0;
+    padding-bottom: 0;
+    margin-top: 0;
+}
+
+.preset-tip.show {
+    min-height: auto;
+    max-height: 200px;
+    opacity: 1;
+    padding-top: 8px;
+    padding-bottom: 8px;
+    margin-top: 10px;
 }
 
 .form-group {
@@ -341,6 +417,7 @@ textarea {
     display: flex;
     align-items: flex-start;
     gap: 8px;
+    line-height: 1.5;
 }
 
 .risk-item.ok {
@@ -364,6 +441,7 @@ textarea {
 .risk-item .risk-icon {
     flex-shrink: 0;
     font-size: 14px;
+    font-weight: bold;
 }
 
 .workspace {
@@ -390,7 +468,7 @@ textarea {
 .legend {
     display: flex;
     flex-wrap: wrap;
-    gap: 14px;
+    gap: 12px;
 }
 
 .legend-item {
@@ -414,12 +492,68 @@ textarea {
 .blind-color { background: #78909c; }
 .risk-color { background: repeating-linear-gradient(45deg, #ffcdd2, #ffcdd2 4px, #fff 4px, #fff 8px); }
 
+.canvas-controls {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.toggle-switch {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    font-size: 12px;
+    color: #546e7a;
+    user-select: none;
+}
+
+.toggle-switch input {
+    display: none;
+}
+
+.toggle-slider {
+    position: relative;
+    width: 34px;
+    height: 18px;
+    background: #cfd8dc;
+    border-radius: 9px;
+    transition: background 0.2s;
+}
+
+.toggle-slider::before {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 14px;
+    height: 14px;
+    background: white;
+    border-radius: 50%;
+    transition: transform 0.2s;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+.toggle-switch input:checked + .toggle-slider {
+    background: #1e88e5;
+}
+
+.toggle-switch input:checked + .toggle-slider::before {
+    transform: translateX(16px);
+}
+
+.toggle-label {
+    white-space: nowrap;
+}
+
 .container-info {
     font-size: 12px;
     color: #546e7a;
     background: #f0f4f8;
     padding: 6px 12px;
     border-radius: 6px;
+    white-space: nowrap;
 }
 
 #planCanvas {
@@ -481,12 +615,21 @@ textarea {
     flex: 1;
 }
 
-@media (max-width: 1200px) {
+@media (max-width: 1300px) {
     .main-content {
         flex-direction: column;
     }
     .sidebar {
         width: 100%;
         max-height: none;
+    }
+    .preset-grid {
+        grid-template-columns: repeat(6, 1fr);
+    }
+}
+
+@media (max-width: 800px) {
+    .preset-grid {
+        grid-template-columns: repeat(3, 1fr);
     }
 }
